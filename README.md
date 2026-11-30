@@ -141,8 +141,9 @@ RFC 8200 (IPv6), 4291 (addressing), 5952 (text representation), 4193 (ULA),
 3849 (documentation), 6052 (NAT64), 3056 (6to4), 7526 (6to4 deprecation),
 4632 (CIDR).
 
-## Author
-Developed and designed by **Ron Staples**.
+## Credits
+* **Concept, Design & Testing:** Ron Staples
+* **Built With:** Claude AI
 
 ## License
 [MIT](LICENSE) — free to use, modify and distribute, with attribution and no
