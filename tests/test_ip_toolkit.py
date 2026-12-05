@@ -309,3 +309,36 @@ def test_ipv6_mixed_always_round_trips(addr):
     combined = ipaddress.IPv6Address(addr)
     v4 = ipaddress.IPv4Address(int(combined) & 0xFFFFFFFF)
     assert ipaddress.IPv6Address(ipt._ipv6_mixed(combined, v4)) == combined
+
+
+# ---- Spaces around the slash -----------------------------------------------
+@pytest.mark.parametrize("text", [
+    "172.31.16.1 /27", "172.31.16.1/ 27", " 172.31.16.1  /  27 ",
+])
+def test_spaces_around_the_slash_are_ignored_ipv4(text):
+    assert ipt.calculate_ipv4(text)["network"] == "172.31.16.0"
+
+
+def test_spaces_around_the_slash_are_ignored_everywhere():
+    assert ipt.calculate_ipv6("2001:db8::1 / 64")["network"] == "2001:db8::"
+    assert ipt.convert_prefix_length("/ 64")["prefix"] == 64
+    assert ipt.convert_address_form("2001:db8::1 /64")["compressed"] == "2001:db8::1"
+    assert "error" not in ipt.random_address("Host in prefix", "2001:db8:: /64")
+    assert "error" not in ipt.embed_ipv4_in_prefix("fd2b:1a9c:7e3f:: /48", "172.31.16.1")
+
+
+def test_spaces_inside_an_address_are_still_rejected():
+    assert "error" in ipt.calculate_ipv4("172.31. 16.1/27")
+
+
+# ---- One-address tools ignore a prefix -------------------------------------
+@pytest.mark.parametrize("text", ["192.0.2.4/26", "192.0.2.4 /26", "192.0.2.4/"])
+def test_one_address_tools_ignore_a_prefix(text):
+    assert ipt.ipv4_to_hex(text)["ipv4"] == "192.0.2.4"
+    assert ipt.ipv4_to_ipv6(text)["ipv4"] == "192.0.2.4"
+    assert ipt.embed_ipv4_in_prefix("fd2b::/48", text)["ipv4"] == "192.0.2.4"
+
+
+def test_a_prefix_alone_is_still_an_error():
+    assert "Enter an IPv4 address" in ipt.ipv4_to_hex("/26")["error"]
+    assert "Invalid IPv4 address" in ipt.ipv4_to_ipv6("/26")["error"]

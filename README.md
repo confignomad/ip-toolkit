@@ -129,6 +129,10 @@ the mixed hex/dotted notation round-trip — plus every error path.
 ## Tips
 - Press **Enter** in any input field to run the current tool — no need to reach for
   the button. Every tool also has a **Clear** button that empties the output box.
+- Spaces around the `/` are ignored, so `172.31.16.1 /27` works the same as
+  `172.31.16.1/27`.
+- Tools that take one IPv4 address (IPv4 → Hex, IPv4-in-IPv6 Embeddings, Embed IPv4
+  in Prefix) ignore a pasted prefix: `192.0.2.4/26` is read as `192.0.2.4`.
 - **Ctrl +** / **Ctrl −** / **Ctrl 0** zoom the whole window — see
   [Zooming](#zooming).
 - On **Windows and Linux**, every input field supports **Cut / Copy / Paste /

@@ -24,6 +24,7 @@ Tools menu (alphabetical):
 import ipaddress
 import os
 import random
+import re
 import sys
 import tkinter as tk
 import tkinter.font as tkfont
@@ -70,9 +71,27 @@ ctk.set_default_color_theme("dark-blue")
 # ----------------------------------------------------------------------------
 # Pure logic (no GUI) -- each returns a dict; an "error" key means failure.
 # ----------------------------------------------------------------------------
+def tidy(text):
+    """strip(), and drop spaces around the '/' ("10.0.0.1 /24" -> "10.0.0.1/24").
+
+    ipaddress rejects any space inside the text, so a stray one next to the
+    slash used to make a valid network fail.
+    """
+    return re.sub(r"\s*/\s*", "/", text.strip())
+
+
+def address_part(text):
+    """The address part of what was typed, for tools that take one address.
+
+    "192.0.2.4 /26" -> "192.0.2.4": the prefix means nothing to those
+    tools, so it is ignored rather than reported as an error.
+    """
+    return tidy(text).split("/")[0]
+
+
 def calculate_ipv6(text):
     """IPv6 subnet details for an 'address/prefix' string. Never iterates."""
-    text = text.strip()
+    text = tidy(text)
     if not text:
         return {"error": "Enter an IPv6 address with a prefix, e.g. 2001:db8::/32"}
     if "/" not in text:
@@ -96,7 +115,7 @@ def calculate_ipv6(text):
 
 def calculate_ipv4(text):
     """IPv4 subnet details for an 'address/prefix' string."""
-    text = text.strip()
+    text = tidy(text)
     if not text:
         return {"error": "Enter an IPv4 address with a prefix, e.g. 192.168.1.0/24"}
     if "/" not in text:
@@ -129,7 +148,7 @@ def random_address(kind, prefix_text=""):
     """Return one random address of the requested kind. Never iterates."""
     try:
         if kind == "Host in prefix":
-            t = prefix_text.strip()
+            t = tidy(prefix_text)
             if not t:                       # prefix optional -- blank = global unicast
                 net = ipaddress.ip_network("2000::/4")
                 scope = "blank prefix -> global unicast (2000::/4)"
@@ -157,7 +176,7 @@ def random_address(kind, prefix_text=""):
 
 def convert_prefix_length(text):
     """Prefix length -> address count, hex netmask, and /64 subnet count."""
-    t = text.strip().lstrip("/")
+    t = tidy(text).lstrip("/")
     if not t.isdigit():
         return {"error": "Enter a prefix length 0-128, e.g. 64"}
     p = int(t)
@@ -174,7 +193,7 @@ def convert_prefix_length(text):
 
 def convert_address_form(text):
     """Show both compressed and exploded forms of an IPv6 address."""
-    t = text.strip().split("/")[0]
+    t = address_part(text)
     try:
         a = ipaddress.IPv6Address(t)
     except ValueError as e:
@@ -184,7 +203,7 @@ def convert_address_form(text):
 
 def ipv4_to_hex(text):
     """Convert an IPv4 address to hexadecimal forms (colon, packed, 0x, decimal)."""
-    t = text.strip()
+    t = address_part(text)
     if not t:
         return {"error": "Enter an IPv4 address, e.g. 192.168.1.1"}
     try:
@@ -204,7 +223,7 @@ def ipv4_to_hex(text):
 
 def ipv4_to_ipv6(text):
     """Represent an IPv4 address in IPv6 forms (mapped, 6to4, compatible)."""
-    t = text.strip()
+    t = address_part(text)
     try:
         v4 = ipaddress.IPv4Address(t)
     except ValueError as e:
@@ -260,7 +279,7 @@ def embed_ipv4_in_prefix(prefix_text, ipv4_text):
     Cosmetic embedding (no protocol meaning unless the prefix is NAT64/mapped).
     Also returns a random documentation-range (RFC 3849) example.
     """
-    pt, at = prefix_text.strip(), ipv4_text.strip()
+    pt, at = tidy(prefix_text), address_part(ipv4_text)
     if not pt:
         return {"error": "Enter an IPv6 prefix, e.g. fd2b:1a9c:7e3f::/48"}
     if not at:
