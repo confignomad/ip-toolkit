@@ -1,160 +1,118 @@
 # IP Toolkit
 
-> **Version 0.8.0 (alpha)**
+> **Version 0.9.0 (alpha)** - the Rust version, and the supported one.
+> The original Python version is on the
+> [`main` branch](https://github.com/confignomad/ip-toolkit/tree/main) and is no longer
+> supported.
 
-> [!WARNING]
-> **This Python version is no longer supported.** 0.8.0 is its last release: no new
-> features, fixes or updates. IP Toolkit has been rewritten in Rust, with two new
-> tools (BGP ASN and OSPF area conversion). Please use the
-> [`rust` branch](https://github.com/confignomad/ip-toolkit/tree/rust) instead.
+A dark-themed desktop app bundling nine small **IPv4, IPv6, BGP and OSPF tools** into
+one window: subnet math, random address generation, IPv4-in-IPv6 embeddings, and
+AS number and area ID conversion. Built to be *useful and educational*: results come
+with plain-English notes and the relevant RFC references.
 
-A dark-themed desktop app bundling seven small **IPv6 / IPv4 networking tools** into
-one window — subnet math, random address generation, conversions, and IPv4-in-IPv6
-embeddings. Built to be *useful and educational*: results come with plain-English
-notes and the relevant RFC references.
-
-> Built with Python + [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter).
-> All address math uses the Python standard library (`ipaddress`) — no heavyweight
-> dependencies.
+One program file, with no Python or other runtime to install.
 
 ![IP Toolkit screenshot](docs/screenshot.png)
 
-## Features
+## Tools
 
-Pick a tool from the **Tools** menu; each swaps the input row and shares one output box.
-The app opens on the **IPv6 Calculator**.
+Pick one from the **Tools** menu. The app opens on the **IPv6 Calculator**.
 
 | Tool | What it does |
 |------|--------------|
-| **IPv6 Calculator** | Network address, first/last address, prefix length, total count, compressed + exploded forms. |
-| **IPv4 Calculator** | Network ID, broadcast, netmask, wildcard, usable hosts, host range (handles `/31` and `/32`). |
-| **Prefix Converter** | Prefix length → address count, hex netmask, and `/64` subnet count; plus compressed ↔ exploded address forms. |
-| **Random Address Generator** | 1–100 random addresses per click, from your own prefix, documentation space (`2001:db8::/32`) or ULA space (`fd00::/8`). The prefix field applies to **Host in prefix** mode only and takes an IPv6 network; blank → global unicast (`2000::/4`). |
+| **BGP ASN Converter** *(new)* | 16-bit and 32-bit AS numbers between asplain, asdot and asdot+, plus hex and what the number is reserved for. |
+| **Embed IPv4 in Prefix** | Place an IPv4 into an IPv6 prefix's low 32 bits, shown in hex and dotted-IPv4 forms, with a documentation-range example. |
+| **IPv4 Calculator** | Network ID, broadcast, netmask, wildcard, usable hosts, host range (handles `/31` and `/32`). Takes `/24`, `/255.255.255.0` or `/0.0.0.255`. |
 | **IPv4 → Hex** | An IPv4 address as colon-hex (`c0:a8:01:01`), packed hex, `0x` form, and decimal. |
-| **IPv4-in-IPv6 Embeddings** | How an IPv4 address is embedded in IPv6: **NAT64** (current) and IPv4-mapped, plus the deprecated 6to4 / IPv4-compatible forms — with an explanation that this isn't a real "conversion." |
-| **Embed IPv4 in Prefix** | Place an IPv4 into an IPv6 prefix's low 32 bits, shown in hex and dotted-IPv4 forms, with a live documentation-range example. |
+| **IPv4-in-IPv6 Embeddings** | NAT64 and IPv4-mapped, plus the historical 6to4 / IPv4-compatible forms, and why this isn't a real "conversion." |
+| **IPv6 Calculator** | Network, first/last address, prefix length, total count, compressed + exploded forms. |
+| **OSPF Area Converter** *(new)* | Area IDs between decimal and dotted (`10` ↔ `0.0.0.10`), plus hex. |
+| **Prefix Converter** | Prefix length → address count, hex netmask, and `/64` count; or compressed ↔ exploded address forms. |
+| **Random Address Generator** | 1-100 random addresses from your own prefix, documentation space (`2001:db8::/32`) or ULA space (`fd00::/8`). Blank prefix → global unicast (`2000::/4`). |
 
-### Design highlights
-- **Guard rail — never enumerates.** IPv6 networks can hold quintillions of addresses,
-  so the app only *indexes* (`net[0]`, `net[-1]`, a random index) and reads
-  `net.num_addresses`. It never builds an address list, so it can't hang or exhaust memory.
-- **Dark UI** — the app itself is dark throughout; the native menu bar follows your
-  OS theme, so it may appear light (as in the screenshot above).
-- **No pop-ups** — the `≡` menu (About / Python Libraries / GitHub / RFC References,
-  plus Exit) prints into the shared output box.
-- **Teaches as it works** — e.g. the ULA generator explains why only `fd00::/8` is usable.
-- **HiDPI-aware on Linux** — CustomTkinter scales itself on Windows and macOS but not
-  on Linux, so the app detects the display DPI itself. See
-  [Display scaling](#display-scaling).
+### BGP AS numbers
 
-## Requirements
+AS numbers started as 16 bits (0-65535, RFC 4271). RFC 6793 widened them to 32 bits
+(0-4294967295). RFC 5396 names the ways to write them:
 
-- **Python 3.9+** (developed and tested on 3.12)
-- **CustomTkinter** (installed via `requirements.txt`; everything else — `ipaddress`,
-  `random`, `tkinter` — ships with Python)
-- **Linux only:** some distributions ship Python without `tkinter`. On Debian/Ubuntu,
-  install it with `sudo apt install python3-tk`.
+| Notation | 65000 | 65546 |
+|----------|-------|-------|
+| **asplain** (the standard form) | `65000` | `65546` |
+| **asdot** | `65000` | `1.10` |
+| **asdot+** | `0.65000` | `1.10` |
 
-## Installation & Usage
+Type any of them, with or without `AS` in front.
+
+### OSPF areas
+
+An OSPF area ID is a 32-bit number, in both OSPFv2 (RFC 2328) and OSPFv3 (RFC 5340).
+Decimal and dotted are two ways to write the same value, so `area 10` and
+`area 0.0.0.10` match. Areas 0-255 only fill the last octet: area 10 is `0.0.0.10`,
+not `10.0.0.0`, and area 256 is `0.0.1.0`.
+
+## Build and run
+
+You need [Rust](https://rustup.rs) (1.95 or newer).
 
 ```bash
-# 1. Clone
-git clone https://github.com/confignomad/ip-toolkit.git
+git clone -b rust https://github.com/confignomad/ip-toolkit.git
 cd ip-toolkit
 
-# 2. (Recommended) create a virtual environment
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# macOS/Linux:
-source .venv/bin/activate
-
-# 3. Install dependencies (CustomTkinter to run, pytest for development)
-pip install -r requirements.txt
-
-# 4. Run
-python ip-toolkit.py
+cargo run               # build and run
+cargo test              # run the tests
+cargo build --release   # target/release/ip-toolkit(.exe)
 ```
 
-## Display scaling
+In **Sublime Text**, open `ip-toolkit.sublime-project` and press Ctrl+B.
 
-CustomTkinter sizes its widgets in **pixels** and multiplies them by a DPI factor it
-detects per platform. It reads the real DPI on Windows and defers to the OS on macOS,
-but on Linux it hardcodes `1.0` (*"DPI awareness on Linux not implemented"*). On a
-HiDPI Linux screen that left every control at 1× while the OS-drawn menu bar scaled
-normally — the app looked tiny beside its own menu.
+### Where things are
 
-IP Toolkit now works the factor out from the display's reported DPI (`DPI ÷ 96`) and
-applies it on Linux only, leaving Windows and macOS to CustomTkinter. Scaling is only
-ever increased, never reduced, so a standard 96 DPI display behaves exactly as before.
-
-If your display reports the wrong DPI — common when the desktop applies its own scale
-factor instead — override it:
-
-```bash
-IP_TOOLKIT_SCALING=1.5 python ip-toolkit.py   # 1.0 = unscaled; accepts 0.5–4.0
-```
-
-The output box also picks the first monospace family actually installed (Consolas,
-Cascadia Mono, Menlo, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, Courier New)
-rather than asking for Consolas and letting Tk substitute silently.
-
-### Window size
-
-The window measures the output font at startup and opens wide enough for 74 columns
-— the widest line any tool produces — and 30 rows, capped at 90% of the screen. The
-old fixed `660x520` was narrower than the widest output at *every* scaling, so long
-lines always wrapped; the size now follows the font instead of the other way round.
-
-### Zooming
-
-| Shortcut | Effect |
-|----------|--------|
-| **Ctrl +** (or **Ctrl =**) | Larger |
-| **Ctrl −** | Smaller |
-| **Ctrl 0** | Back to the detected scaling |
-
-Zoom multiplies the display scaling rather than resizing one font, so the input
-fields, buttons, labels and output text all grow together and the window resizes to
-match. Each press is ±10%, within 0.6×–2.0× of the detected scaling; it resets on
-restart. Use `IP_TOOLKIT_SCALING` above to change the starting point permanently.
-
-## Testing
-
-The address math lives in plain functions with no GUI code, so the suite runs
-headlessly (no display needed):
-
-```bash
-pytest
-```
-
-`tests/test_ip_toolkit.py` covers all seven tools' logic — subnet math, the
-`/31` and `/32` edge cases, generator ranges, the IPv4-in-IPv6 embeddings, and
-the mixed hex/dotted notation round-trip — plus every error path.
+| File | What's in it |
+|------|--------------|
+| `src/logic.rs` | The math. No GUI code. |
+| `src/logic_tests.rs` | Tests for the math. |
+| `src/report.rs` | The text each tool shows, and the ≡ menu pages. |
+| `src/main.rs` | The window. |
 
 ## Tips
-- Press **Enter** in any input field to run the current tool — no need to reach for
-  the button. Every tool also has a **Clear** button that empties the output box.
-- Spaces around the `/` are ignored, so `172.31.16.1 /27` works the same as
-  `172.31.16.1/27`.
-- Tools that take one IPv4 address (IPv4 → Hex, IPv4-in-IPv6 Embeddings, Embed IPv4
-  in Prefix) ignore a pasted prefix: `192.0.2.4/26` is read as `192.0.2.4`.
-- **Ctrl +** / **Ctrl −** / **Ctrl 0** zoom the whole window — see
-  [Zooming](#zooming).
-- On **Windows and Linux**, every input field supports **Cut / Copy / Paste /
-  Select All** via right-click, plus the usual Ctrl+X/C/V and Ctrl+A.
-- Use the **documentation** generator (`2001:db8::/32`, RFC 3849) for examples,
-  screenshots, and teaching — those addresses are reserved and never routed.
+- Press **Enter** in any field to run the tool.
+- Spaces around the `/` are ignored, so `172.31.16.1 /27` works.
+- Tools that take one IPv4 address ignore a pasted prefix: `192.0.2.4/26` is read as
+  `192.0.2.4`.
+- **Ctrl +** / **Ctrl −** / **Ctrl 0** zoom the whole window. Display scaling is
+  automatic on Windows and Linux, so the Python version's `IP_TOOLKIT_SCALING`
+  setting is gone.
+- Right-click a field for **Cut / Copy / Paste / Select All**.
+- **Guard rail:** networks are never listed out, only first, last and total, so even
+  a `/0` can't hang the app.
+
+## Example addresses
+
+Every address in this project is private (RFC 1918), ULA (RFC 4193) or set aside for
+documentation (RFC 5737, RFC 3849), apart from the well-known protocol prefixes the
+tools explain. AS numbers are private or documentation ones (RFC 6996, RFC 5398).
 
 ## Standards referenced
-RFC 8200 (IPv6), 4291 (addressing), 5952 (text representation), 4193 (ULA),
-3849 (documentation), 6052 (NAT64), 3056 (6to4), 7526 (6to4 deprecation),
-4632 (CIDR).
+
+- **IPv4 / IPv6:** RFC 8200, 4291, 5952, 4193, 3849, 6052 (NAT64), 3056 (6to4),
+  7526 (6to4 anycast deprecation), 4632 (CIDR), 3021 (`/31` links)
+- **BGP AS numbers:** RFC 4271, 6793, 5396, 5398, 6996, 7300, 7607, 7534, 1997, 8092
+- **OSPF areas:** RFC 2328, 5340
+
+## Libraries
+
+| Library | Used for | License |
+|---------|----------|---------|
+| [eframe / egui](https://github.com/emilk/egui) | Window and interface | MIT or Apache-2.0 |
+| [getrandom](https://github.com/rust-random/getrandom) | Random numbers | MIT or Apache-2.0 |
+
+Everything they pull in is under a permissive license too (`cargo deny check licenses`
+checks this against `deny.toml`). egui's built-in fonts are under OFL-1.1 and the
+Ubuntu Font License.
 
 ## Credits
-* **Concept, Design & Testing:** Ron Staples
-* **Built With:** Claude AI
+* **Concept and design:** Ron Staples
+* **Vibe programming:** Claude AI
 
 ## License
-[MIT](LICENSE) — free to use, modify and distribute, with attribution and no
-warranty.
+[MIT](LICENSE) - free to use, modify and distribute, with attribution and no warranty.

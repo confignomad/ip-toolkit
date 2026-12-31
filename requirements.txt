@@ -1,6 +1,0 @@
-# IP Toolkit -- ip-toolkit.py
-# Runtime
-customtkinter>=5.2.0          # GUI (dark mode); ipaddress/random/tkinter are stdlib
-
-# Dev / testing
-pytest>=7.0                   # run: pytest
