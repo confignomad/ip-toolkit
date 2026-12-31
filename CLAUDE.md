@@ -30,6 +30,19 @@ cargo build --release          # target\release\ip-toolkit.exe
 cargo deny check licenses      # needs cargo-deny installed
 ```
 
+## Releasing
+
+`.github/workflows/build.yml` builds Windows and Linux on GitHub when a `v*` tag is
+pushed, and publishes them on the Releases page only if both pass.
+
+1. Set the version in `Cargo.toml` and the README, and run `cargo build` so
+   `Cargo.lock` follows (the workflow uses `--locked`).
+2. Rewrite `.github/release-notes.md` for the new version.
+3. Commit and push `rust`, then `git tag v<version>` and `git push origin v<version>`.
+   The tag must match `Cargo.toml`, or the build stops.
+
+0.x versions are published as pre-releases. Releases are public: ask before tagging.
+
 ## Where things are
 
 | File | What's in it |

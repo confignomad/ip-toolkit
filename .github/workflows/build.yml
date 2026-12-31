@@ -1,0 +1,142 @@
+# Builds IP Toolkit for Windows and Linux on GitHub's machines, so people can
+# download a ready-made program without compiling it.
+#
+# Two ways to start it:
+#   - Actions tab > "Build" > "Run workflow": the builds appear at the bottom
+#     of the run page, under Artifacts. Nothing is published.
+#   - Push a tag that starts with v (git tag v0.9.0 && git push origin v0.9.0):
+#     the same builds are attached to a GitHub Release as well.
+#
+# Only GitHub's own actions are used here, and Rust is already installed on
+# their machines, so nothing is pulled in from anyone else.
+
+name: Build
+
+on:
+  workflow_dispatch: # the "Run workflow" button
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read # the release job below asks for more
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false # if one system fails, still finish the other
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            built: target/release/ip-toolkit.exe
+            upload: ip-toolkit-windows
+          - name: Linux
+            # Not ubuntu-latest: a Rust program needs the glibc version it was
+            # built with, or a newer one. Building on 22.04 (glibc 2.35) means
+            # it runs on Ubuntu 22.04, Debian 12 and everything newer.
+            os: ubuntu-22.04
+            built: target/release/ip-toolkit
+            upload: ip-toolkit-linux
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The About page shows the version from Cargo.toml, so the tag has to
+      # match it. (Cargo.toml has one line that starts with "version".)
+      - name: The tag must match the version in Cargo.toml
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          version=$(grep -m1 '^version' Cargo.toml | cut -d '"' -f 2)
+          echo "tag $GITHUB_REF_NAME, Cargo.toml $version"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in Cargo.toml."
+            exit 1
+          fi
+
+      # egui needs the X11/Wayland and OpenGL headers to build on Linux.
+      # Windows needs nothing extra.
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgl1-mesa-dev libxkbcommon-dev libwayland-dev \
+            libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev
+
+      - name: Show the toolchain
+        run: rustc --version && cargo --version
+
+      # --locked: use exactly the library versions in Cargo.lock.
+      - name: Tests
+        run: cargo test --release --locked
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: The Linux build must not need a newer glibc than 2.35
+        if: runner.os == 'Linux'
+        run: |
+          limit=2.35
+          needs=$(objdump -T target/release/ip-toolkit \
+                  | grep -oE 'GLIBC_2\.[0-9]+' | sed 's/GLIBC_//' | sort -V | tail -1)
+          echo "needs glibc $needs, limit $limit"
+          highest=$(printf '%s\n%s\n' "$needs" "$limit" | sort -V | tail -1)
+          if [ "$highest" != "$limit" ]; then
+            echo "::error::This build needs glibc $needs, so it won't start on older systems. Check which runner image the Linux job uses."
+            exit 1
+          fi
+
+      # The .exe must carry the C runtime inside it (.cargo/config.toml sets
+      # +crt-static), so it starts on a PC with no Visual C++ Redistributable.
+      # A DLL the program needs is written into the file as plain text, so
+      # looking for the name is enough.
+      - name: The .exe must not need the Visual C++ runtime
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $text  = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("target/release/ip-toolkit.exe"))
+          $wants = @("VCRUNTIME140", "api-ms-win-crt", "MSVCP140") | Where-Object { $text -match $_ }
+          if ($wants) {
+            Write-Error "The .exe still needs: $($wants -join ', '). Check that RUSTFLAGS isn't overriding .cargo/config.toml."
+            exit 1
+          }
+          Write-Host "Good: the C runtime is built in."
+
+      - name: Keep the build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.upload }}
+          path: ${{ matrix.built }}
+          if-no-files-found: error
+
+  # Only on a tag, and only when both builds passed: put them on a Release
+  # page people can download from.
+  release:
+    name: Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write # needed to create the Release
+    steps:
+      - uses: actions/checkout@v4 # for the release notes
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: builds
+
+      - name: Attach the builds to the Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv builds/ip-toolkit-windows/ip-toolkit.exe ip-toolkit.exe
+          mv builds/ip-toolkit-linux/ip-toolkit ip-toolkit-linux
+          # 0.x versions are alpha, so mark them as a pre-release.
+          case "$GITHUB_REF_NAME" in v0.*) pre=--prerelease ;; *) pre= ;; esac
+          gh release create "$GITHUB_REF_NAME" $pre --verify-tag \
+            --title "IP Toolkit $GITHUB_REF_NAME" \
+            --notes-file .github/release-notes.md \
+            ip-toolkit.exe ip-toolkit-linux LICENSE

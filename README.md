@@ -14,6 +14,20 @@ One program file, with no Python or other runtime to install.
 
 ![IP Toolkit screenshot](docs/screenshot.png)
 
+## Download
+
+Ready-made programs are on the
+[Releases page](https://github.com/confignomad/ip-toolkit/releases), so you don't need
+Rust installed:
+
+- **Windows:** `ip-toolkit.exe`. Download it and run it, there is no installer. It isn't
+  code-signed, so SmartScreen may warn about an unrecognized app the first time: choose
+  **More info > Run anyway**. On a work PC that blocks it, ask IT to allow it.
+- **Linux** (64-bit Intel/AMD, Ubuntu 22.04, Debian 12 or newer): `ip-toolkit-linux`.
+  Run `chmod +x ip-toolkit-linux` once, then `./ip-toolkit-linux`.
+
+GitHub Actions builds both from the source in this repo.
+
 ## Tools
 
 Pick one from the **Tools** menu. The app opens on the **IPv6 Calculator**.
