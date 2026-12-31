@@ -17,7 +17,7 @@ A small desktop app with nine IPv4, IPv6, BGP and OSPF tools in one window.
 ## Branches
 
 - `rust`: the supported version. All work happens here.
-- `main`: the old Python version (0.8.0), no longer supported. Leave it alone, and
+- `Python`: the old Python version (0.8.0), no longer supported. Leave it alone, and
   don't merge the two: `rust` removes the Python files.
 
 ## Build and test

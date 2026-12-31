@@ -2,7 +2,7 @@
 
 > **Version 0.9.1 (alpha)** - the Rust version, and the supported one.
 > The original Python version is on the
-> [`main` branch](https://github.com/confignomad/ip-toolkit/tree/main) and is no longer
+> [`Python` branch](https://github.com/confignomad/ip-toolkit/tree/Python) and is no longer
 > supported.
 
 A dark-themed desktop app bundling nine small **IPv4, IPv6, BGP and OSPF tools** into
