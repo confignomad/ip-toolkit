@@ -1,6 +1,10 @@
 """
 IP Toolkit
 ----------
+NO LONGER SUPPORTED: this Python version gets no further updates. The
+supported version is the Rust rewrite, on the "rust" branch:
+https://github.com/confignomad/ip-toolkit/tree/rust
+
 A dark-themed desktop GUI with several IPv6/IPv4 tools, selectable from the
 Tools menu. Each tool swaps the input row and shares one output box. The "≡"
 menu prints reference info into that same output box (no pop-up windows).
@@ -771,6 +775,9 @@ class IPToolkitApp(ctk.CTk):
         self._set_output(
             f"{APP_TITLE}\n"
             f"Version: {VERSION}\n\n"
+            "This Python version is no longer supported. The supported version "
+            "is the Rust rewrite:\n"
+            f"{GITHUB_URL}/tree/rust\n\n"
             "A small toolkit of IPv6/IPv4 utilities. Pick a tool from the "
             "Tools menu.\n\n"
             "Developed and designed by Ron Staples."

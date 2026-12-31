@@ -2,6 +2,12 @@
 
 > **Version 0.8.0 (alpha)**
 
+> [!WARNING]
+> **This Python version is no longer supported.** 0.8.0 is its last release: no new
+> features, fixes or updates. IP Toolkit has been rewritten in Rust, with two new
+> tools (BGP ASN and OSPF area conversion). Please use the
+> [`rust` branch](https://github.com/confignomad/ip-toolkit/tree/rust) instead.
+
 A dark-themed desktop app bundling seven small **IPv6 / IPv4 networking tools** into
 one window — subnet math, random address generation, conversions, and IPv4-in-IPv6
 embeddings. Built to be *useful and educational*: results come with plain-English
