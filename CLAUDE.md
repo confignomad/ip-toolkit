@@ -51,7 +51,8 @@ pushed, and publishes them on the Releases page only if both pass.
 | `src/logic_tests.rs` | Tests for the math. |
 | `src/report.rs` | The text each tool shows, and the menu pages. |
 | `src/main.rs` | The window. |
-| `build.rs` | Reads library versions from `Cargo.lock` for the Rust Libraries page. |
+| `build.rs` | Reads library versions from `Cargo.lock` for the Rust Libraries page, and puts the icon in the `.exe`. |
+| `assets/` | The app icon, drawn by `..\ip-toolkit-app\scripts\make-icons.py`. |
 
 The version number lives in `Cargo.toml`, and the About page reads it from there.
 The README repeats it, so update both.
@@ -66,6 +67,8 @@ The README repeats it, so update both.
 - Networks are never enumerated: first, last and total only.
 
 **Interface**
+- App icon = "IP" on a toolbox (Ron's choice), the same as in the web app. This app has its
+  own icon, not the brand mark MarkdownCFG uses.
 - Output lines stay within 74 columns. A test in `report.rs` checks this, so add any
   new tool or menu page to it.
 - egui's text font has no "≡" or "→", so `App::new` adds Hack as a fallback font.

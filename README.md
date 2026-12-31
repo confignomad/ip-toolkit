@@ -1,6 +1,6 @@
 # IP Toolkit
 
-> **Version 0.9.0 (alpha)** - the Rust version, and the supported one.
+> **Version 0.9.1 (alpha)** - the Rust version, and the supported one.
 > The original Python version is on the
 > [`main` branch](https://github.com/confignomad/ip-toolkit/tree/main) and is no longer
 > supported.
@@ -87,6 +87,7 @@ In **Sublime Text**, open `ip-toolkit.sublime-project` and press Ctrl+B.
 | `src/logic_tests.rs` | Tests for the math. |
 | `src/report.rs` | The text each tool shows, and the ≡ menu pages. |
 | `src/main.rs` | The window. |
+| `assets/` | The app icon: `icon.ico` for the `.exe`, `icon-window.png` for the window. |
 
 ## Tips
 - Press **Enter** in any field to run the tool.
@@ -123,6 +124,7 @@ tools explain. AS numbers are private or documentation ones (RFC 6996, RFC 5398)
 |---------|----------|---------|
 | [eframe / egui](https://github.com/emilk/egui) | Window and interface | MIT or Apache-2.0 |
 | [getrandom](https://github.com/rust-random/getrandom) | Random numbers | MIT or Apache-2.0 |
+| [winresource](https://github.com/BenjaminRi/winresource) | Puts the icon in the `.exe` (build only, Windows) | MIT |
 
 Everything they pull in is under a permissive license too (`cargo deny check licenses`
 checks this against `deny.toml`). egui's built-in fonts are under OFL-1.1 and the

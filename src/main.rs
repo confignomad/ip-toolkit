@@ -20,13 +20,16 @@ const BLUE: egui::Color32 = egui::Color32::from_rgb(31, 83, 141);
 const LABEL_WIDTH: f32 = 130.0;
 
 fn main() -> eframe::Result {
+    // The window and taskbar icon: a simpler drawing that stays clear at
+    // small sizes. `include_bytes!` builds the file into the program.
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon-window.png"))
+        .expect("assets/icon-window.png is a valid PNG");
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             // Wide enough for 74 columns of output, the widest any tool makes.
             .with_inner_size([700.0, 760.0])
             .with_min_inner_size([480.0, 400.0])
-            // An empty icon means the system's default one, not egui's logo.
-            .with_icon(egui::IconData::default()),
+            .with_icon(icon),
         ..Default::default()
     };
     eframe::run_native(TITLE, options, Box::new(|cc| Ok(Box::new(App::new(&cc.egui_ctx)))))

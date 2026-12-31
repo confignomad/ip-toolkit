@@ -1,9 +1,6 @@
-The first Rust release of IP Toolkit (alpha): nine small IPv4, IPv6, BGP and OSPF tools in one window. It replaces the Python version, which is no longer supported.
+IP Toolkit now has its own icon, on the Windows program file, the window and the taskbar. Nothing else has changed since 0.9.0.
 
-**New since the Python version**
-- **BGP ASN Converter:** asplain, asdot and asdot+, and what a number is reserved for
-- **OSPF Area Converter:** decimal and dotted area IDs
-- One program file, with no Python or other runtime to install
+IP Toolkit (alpha) is nine small IPv4, IPv6, BGP and OSPF tools in one window. It replaces the Python version, which is no longer supported.
 
 **Windows:** download `ip-toolkit.exe` and run it. It isn't code-signed, so SmartScreen may warn about an unrecognized app the first time: choose **More info > Run anyway**.
 

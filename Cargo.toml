@@ -3,7 +3,7 @@
 
 [package]
 name = "ip-toolkit"
-version = "0.9.0"
+version = "0.9.1"
 edition = "2024"
 license = "MIT"
 description = "IP Toolkit: small IPv4, IPv6, BGP and OSPF tools for network engineers"
@@ -24,6 +24,11 @@ eframe = { version = "0.38", default-features = false, features = [
 # Random bytes from the operating system, for the address generator
 # (MIT or Apache-2.0). All address math is the standard library.
 getrandom = "0.4"
+
+# Build-time only (not part of the program): puts assets/icon.ico into the
+# .exe, so Explorer, the taskbar and shortcuts show it. Windows only.
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1" # MIT
 
 # Release builds: optimize for size and strip debug info.
 [profile.release]
