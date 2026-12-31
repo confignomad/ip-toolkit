@@ -88,6 +88,10 @@ In **Sublime Text**, open `ip-toolkit.sublime-project` and press Ctrl+B.
 
 ## Example addresses
 
+> **Note:** All example IPv6 addresses in this project use the documentation prefix
+> `2001:db8::/32` (RFC 3849) or ULA space (`fc00::/7`, RFC 4193). They are examples
+> only. Replace them with your own addressing.
+
 Every address in this project is private (RFC 1918), ULA (RFC 4193) or set aside for
 documentation (RFC 5737, RFC 3849), apart from the well-known protocol prefixes the
 tools explain. AS numbers are private or documentation ones (RFC 6996, RFC 5398).
